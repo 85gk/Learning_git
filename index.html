@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IST & UTC Watch</title>
+  <title>IST, UTC & UK Watch</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
@@ -89,8 +89,8 @@
       background: var(--dark);
       border: 2px solid var(--red-dim);
       border-radius: 50%;
-      width: clamp(220px, 35vw, 300px);
-      height: clamp(220px, 35vw, 300px);
+      width: clamp(200px, 28vw, 280px);
+      height: clamp(200px, 28vw, 280px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -276,14 +276,29 @@
       text-align: center;
       z-index: 5;
     }
+
+    .watch-name {
+      position: absolute;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(0.65rem, 2vw, 0.8rem);
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      color: var(--red);
+      text-shadow: 0 0 12px rgba(230, 0, 0, 0.7);
+      z-index: 5;
+      text-transform: uppercase;
+    }
   </style>
 </head>
 <body>
   <div class="scanlines"></div>
 
   <header>
-    <h1>Dual Time Watch</h1>
-    <p>Indian Standard Time &amp; Coordinated Universal Time</p>
+    <h1>Triple Time Watch</h1>
+    <p>IST &bull; UTC &bull; UK (GMT/BST)</p>
   </header>
 
   <div class="clocks-container">
@@ -314,6 +329,21 @@
         <div class="date-display" id="utc-date">---</div>
       </div>
     </div>
+
+    <div class="clock-card" id="uk-clock">
+      <div class="analog-ring" id="uk-analog"></div>
+      <div class="hand hour" id="uk-hour"></div>
+      <div class="hand minute" id="uk-minute"></div>
+      <div class="hand second" id="uk-second"></div>
+      <div class="center-dot"></div>
+      <div class="watch-name">PRIYANKA</div>
+      <div class="digital-overlay">
+        <div class="timezone-label">UK</div>
+        <div class="timezone-offset" id="uk-offset">Europe/London</div>
+        <div class="time-display" id="uk-time">--<span class="colon">:</span>--<span class="colon">:</span>--</div>
+        <div class="date-display" id="uk-date">---</div>
+      </div>
+    </div>
   </div>
 
   <div class="divider"></div>
@@ -333,11 +363,28 @@
       }
     }
 
-    createTicks('ist-analog');
-    createTicks('utc-analog');
+    const clocks = [
+      { id: 'ist', timeZone: 'Asia/Kolkata' },
+      { id: 'utc', timeZone: 'UTC' },
+      { id: 'uk', timeZone: 'Europe/London' }
+    ];
+
+    clocks.forEach(({ id }) => createTicks(`${id}-analog`));
 
     function pad(n) {
       return String(n).padStart(2, '0');
+    }
+
+    function getZonedDate(timeZone) {
+      return new Date(new Date().toLocaleString('en-US', { timeZone }));
+    }
+
+    function getOffsetLabel(timeZone) {
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        timeZoneName: 'shortOffset'
+      }).formatToParts(new Date());
+      return parts.find((p) => p.type === 'timeZoneName')?.value || timeZone;
     }
 
     function formatTime(date) {
@@ -357,34 +404,26 @@
       document.getElementById(id).style.transform = `rotate(${deg}deg)`;
     }
 
+    function updateClock({ id, timeZone }) {
+      const zoned = getZonedDate(timeZone);
+
+      document.getElementById(`${id}-time`).innerHTML = formatTime(zoned);
+      document.getElementById(`${id}-date`).textContent = formatDate(zoned);
+
+      if (id === 'uk') {
+        document.getElementById('uk-offset').textContent = getOffsetLabel(timeZone);
+      }
+
+      const sec = zoned.getSeconds();
+      const min = zoned.getMinutes();
+      const hr = zoned.getHours() % 12;
+      setHand(`${id}-second`, sec * 6);
+      setHand(`${id}-minute`, min * 6 + sec * 0.1);
+      setHand(`${id}-hour`, hr * 30 + min * 0.5);
+    }
+
     function updateClocks() {
-      const now = new Date();
-
-      const istStr = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
-      const ist = new Date(istStr);
-
-      const utcStr = now.toLocaleString('en-US', { timeZone: 'UTC' });
-      const utc = new Date(utcStr);
-
-      document.getElementById('ist-time').innerHTML = formatTime(ist);
-      document.getElementById('ist-date').textContent = formatDate(ist);
-
-      document.getElementById('utc-time').innerHTML = formatTime(utc);
-      document.getElementById('utc-date').textContent = formatDate(utc);
-
-      const istSec = ist.getSeconds();
-      const istMin = ist.getMinutes();
-      const istHr = ist.getHours() % 12;
-      setHand('ist-second', istSec * 6);
-      setHand('ist-minute', istMin * 6 + istSec * 0.1);
-      setHand('ist-hour', istHr * 30 + istMin * 0.5);
-
-      const utcSec = utc.getSeconds();
-      const utcMin = utc.getMinutes();
-      const utcHr = utc.getHours() % 12;
-      setHand('utc-second', utcSec * 6);
-      setHand('utc-minute', utcMin * 6 + utcSec * 0.1);
-      setHand('utc-hour', utcHr * 30 + utcMin * 0.5);
+      clocks.forEach(updateClock);
     }
 
     updateClocks();
