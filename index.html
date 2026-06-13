@@ -276,6 +276,21 @@
       text-align: center;
       z-index: 5;
     }
+
+    .watch-name {
+      position: absolute;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(0.65rem, 2vw, 0.8rem);
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      color: var(--red);
+      text-shadow: 0 0 12px rgba(230, 0, 0, 0.7);
+      z-index: 5;
+      text-transform: uppercase;
+    }
   </style>
 </head>
 <body>
@@ -321,6 +336,7 @@
       <div class="hand minute" id="uk-minute"></div>
       <div class="hand second" id="uk-second"></div>
       <div class="center-dot"></div>
+      <div class="watch-name">PRIYANKA</div>
       <div class="digital-overlay">
         <div class="timezone-label">UK</div>
         <div class="timezone-offset" id="uk-offset">Europe/London</div>
