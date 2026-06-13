@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>IST & UTC Watch</title>
+  <title>IST, UTC & UK Watch</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;700&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after {
       margin: 0;
@@ -53,6 +53,62 @@
       z-index: 100;
     }
 
+    body.lang-hi {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+    }
+
+    body.lang-hi header h1,
+    body.lang-hi .timezone-label,
+    body.lang-hi .lang-toggle {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      letter-spacing: 0.12em;
+    }
+
+    .lang-toggle-wrap {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .lang-toggle-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      color: #666;
+      text-transform: uppercase;
+    }
+
+    .lang-toggle {
+      display: flex;
+      background: var(--dark);
+      border: 1px solid var(--red-dim);
+      border-radius: 999px;
+      padding: 3px;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(230, 0, 0, 0.15);
+    }
+
+    .lang-option {
+      padding: 0.35rem 0.85rem;
+      font-family: 'Orbitron', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #666;
+      border-radius: 999px;
+      transition: all 0.25s ease;
+      user-select: none;
+    }
+
+    .lang-option.active {
+      background: var(--red);
+      color: var(--text);
+      box-shadow: 0 0 12px rgba(230, 0, 0, 0.5);
+    }
+
     header {
       text-align: center;
       margin-bottom: 2.5rem;
@@ -89,8 +145,8 @@
       background: var(--dark);
       border: 2px solid var(--red-dim);
       border-radius: 50%;
-      width: clamp(220px, 35vw, 300px);
-      height: clamp(220px, 35vw, 300px);
+      width: clamp(200px, 28vw, 280px);
+      height: clamp(200px, 28vw, 280px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -276,14 +332,37 @@
       text-align: center;
       z-index: 5;
     }
+
+    .watch-name {
+      position: absolute;
+      top: 22%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(0.65rem, 2vw, 0.8rem);
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      color: var(--red);
+      text-shadow: 0 0 12px rgba(230, 0, 0, 0.7);
+      z-index: 5;
+      text-transform: uppercase;
+    }
   </style>
 </head>
 <body>
   <div class="scanlines"></div>
 
+  <div class="lang-toggle-wrap">
+    <span class="lang-toggle-label" id="lang-label">Language</span>
+    <div class="lang-toggle" id="lang-toggle" role="group" aria-label="Language toggle">
+      <span class="lang-option active" data-lang="en">EN</span>
+      <span class="lang-option" data-lang="hi">हिं</span>
+    </div>
+  </div>
+
   <header>
-    <h1>Dual Time Watch</h1>
-    <p>Indian Standard Time &amp; Coordinated Universal Time</p>
+    <h1 id="page-title">Triple Time Watch</h1>
+    <p id="page-subtitle">IST &bull; UTC &bull; UK (GMT/BST)</p>
   </header>
 
   <div class="clocks-container">
@@ -294,8 +373,8 @@
       <div class="hand second" id="ist-second"></div>
       <div class="center-dot"></div>
       <div class="digital-overlay">
-        <div class="timezone-label">IST</div>
-        <div class="timezone-offset">UTC +5:30</div>
+        <div class="timezone-label" id="ist-label">IST</div>
+        <div class="timezone-offset" id="ist-offset">UTC +5:30</div>
         <div class="time-display" id="ist-time">--<span class="colon">:</span>--<span class="colon">:</span>--</div>
         <div class="date-display" id="ist-date">---</div>
       </div>
@@ -308,10 +387,25 @@
       <div class="hand second" id="utc-second"></div>
       <div class="center-dot"></div>
       <div class="digital-overlay">
-        <div class="timezone-label">UTC</div>
-        <div class="timezone-offset">GMT +0:00</div>
+        <div class="timezone-label" id="utc-label">UTC</div>
+        <div class="timezone-offset" id="utc-offset">GMT +0:00</div>
         <div class="time-display" id="utc-time">--<span class="colon">:</span>--<span class="colon">:</span>--</div>
         <div class="date-display" id="utc-date">---</div>
+      </div>
+    </div>
+
+    <div class="clock-card" id="uk-clock">
+      <div class="analog-ring" id="uk-analog"></div>
+      <div class="hand hour" id="uk-hour"></div>
+      <div class="hand minute" id="uk-minute"></div>
+      <div class="hand second" id="uk-second"></div>
+      <div class="center-dot"></div>
+      <div class="watch-name">PRIYANKA</div>
+      <div class="digital-overlay">
+        <div class="timezone-label" id="uk-label">UK</div>
+        <div class="timezone-offset" id="uk-offset">Europe/London</div>
+        <div class="time-display" id="uk-time">--<span class="colon">:</span>--<span class="colon">:</span>--</div>
+        <div class="date-display" id="uk-date">---</div>
       </div>
     </div>
   </div>
@@ -319,10 +413,71 @@
   <div class="divider"></div>
 
   <div class="footer-info">
-    <span class="live-dot"></span>Live Sync
+    <span class="live-dot"></span><span id="footer-live-sync">Live Sync</span>
   </div>
 
   <script>
+    const translations = {
+      en: {
+        title: 'IST, UTC & UK Watch',
+        pageTitle: 'Triple Time Watch',
+        pageSubtitle: 'IST • UTC • UK (GMT/BST)',
+        langLabel: 'Language',
+        istLabel: 'IST',
+        utcLabel: 'UTC',
+        ukLabel: 'UK',
+        istOffset: 'UTC +5:30',
+        utcOffset: 'GMT +0:00',
+        liveSync: 'Live Sync'
+      },
+      hi: {
+        title: 'आईएसटी, यूटीसी और यूके घड़ी',
+        pageTitle: 'तीन समय घड़ी',
+        pageSubtitle: 'भारत • यूटीसी • यूके (जीएमटी/बीएसटी)',
+        langLabel: 'भाषा',
+        istLabel: 'भारत',
+        utcLabel: 'यूटीसी',
+        ukLabel: 'यूके',
+        istOffset: 'यूटीसी +5:30',
+        utcOffset: 'जीएमटी +0:00',
+        liveSync: 'लाइव सिंक'
+      }
+    };
+
+    let currentLang = localStorage.getItem('watch-lang') || 'en';
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem('watch-lang', lang);
+
+      const t = translations[lang];
+      document.documentElement.lang = lang;
+      document.body.classList.toggle('lang-hi', lang === 'hi');
+      document.title = t.title;
+
+      document.getElementById('page-title').textContent = t.pageTitle;
+      document.getElementById('page-subtitle').textContent = t.pageSubtitle;
+      document.getElementById('lang-label').textContent = t.langLabel;
+      document.getElementById('ist-label').textContent = t.istLabel;
+      document.getElementById('utc-label').textContent = t.utcLabel;
+      document.getElementById('uk-label').textContent = t.ukLabel;
+      document.getElementById('ist-offset').textContent = t.istOffset;
+      document.getElementById('utc-offset').textContent = t.utcOffset;
+      document.getElementById('footer-live-sync').textContent = t.liveSync;
+
+      document.querySelectorAll('.lang-option').forEach((option) => {
+        option.classList.toggle('active', option.dataset.lang === lang);
+      });
+
+      updateClocks();
+    }
+
+    document.getElementById('lang-toggle').addEventListener('click', (e) => {
+      const option = e.target.closest('.lang-option');
+      if (!option || option.dataset.lang === currentLang) return;
+      applyLanguage(option.dataset.lang);
+    });
+
     function createTicks(containerId) {
       const container = document.getElementById(containerId);
       for (let i = 0; i < 12; i++) {
@@ -333,11 +488,29 @@
       }
     }
 
-    createTicks('ist-analog');
-    createTicks('utc-analog');
+    const clocks = [
+      { id: 'ist', timeZone: 'Asia/Kolkata' },
+      { id: 'utc', timeZone: 'UTC' },
+      { id: 'uk', timeZone: 'Europe/London' }
+    ];
+
+    clocks.forEach(({ id }) => createTicks(`${id}-analog`));
 
     function pad(n) {
       return String(n).padStart(2, '0');
+    }
+
+    function getZonedDate(timeZone) {
+      return new Date(new Date().toLocaleString('en-US', { timeZone }));
+    }
+
+    function getOffsetLabel(timeZone) {
+      const locale = currentLang === 'hi' ? 'hi-IN' : 'en-US';
+      const parts = new Intl.DateTimeFormat(locale, {
+        timeZone,
+        timeZoneName: 'shortOffset'
+      }).formatToParts(new Date());
+      return parts.find((p) => p.type === 'timeZoneName')?.value || timeZone;
     }
 
     function formatTime(date) {
@@ -348,45 +521,42 @@
     }
 
     function formatDate(date) {
-      const days = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
-      const months = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
-      return `${days[date.getDay()]} ${pad(date.getDate())} ${months[date.getMonth()]} ${date.getFullYear()}`;
+      const locale = currentLang === 'hi' ? 'hi-IN' : 'en-US';
+      return new Intl.DateTimeFormat(locale, {
+        weekday: 'short',
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }).format(date);
     }
 
     function setHand(id, deg) {
       document.getElementById(id).style.transform = `rotate(${deg}deg)`;
     }
 
-    function updateClocks() {
-      const now = new Date();
+    function updateClock({ id, timeZone }) {
+      const zoned = getZonedDate(timeZone);
 
-      const istStr = now.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' });
-      const ist = new Date(istStr);
+      document.getElementById(`${id}-time`).innerHTML = formatTime(zoned);
+      document.getElementById(`${id}-date`).textContent = formatDate(zoned);
 
-      const utcStr = now.toLocaleString('en-US', { timeZone: 'UTC' });
-      const utc = new Date(utcStr);
+      if (id === 'uk') {
+        document.getElementById('uk-offset').textContent = getOffsetLabel(timeZone);
+      }
 
-      document.getElementById('ist-time').innerHTML = formatTime(ist);
-      document.getElementById('ist-date').textContent = formatDate(ist);
-
-      document.getElementById('utc-time').innerHTML = formatTime(utc);
-      document.getElementById('utc-date').textContent = formatDate(utc);
-
-      const istSec = ist.getSeconds();
-      const istMin = ist.getMinutes();
-      const istHr = ist.getHours() % 12;
-      setHand('ist-second', istSec * 6);
-      setHand('ist-minute', istMin * 6 + istSec * 0.1);
-      setHand('ist-hour', istHr * 30 + istMin * 0.5);
-
-      const utcSec = utc.getSeconds();
-      const utcMin = utc.getMinutes();
-      const utcHr = utc.getHours() % 12;
-      setHand('utc-second', utcSec * 6);
-      setHand('utc-minute', utcMin * 6 + utcSec * 0.1);
-      setHand('utc-hour', utcHr * 30 + utcMin * 0.5);
+      const sec = zoned.getSeconds();
+      const min = zoned.getMinutes();
+      const hr = zoned.getHours() % 12;
+      setHand(`${id}-second`, sec * 6);
+      setHand(`${id}-minute`, min * 6 + sec * 0.1);
+      setHand(`${id}-hour`, hr * 30 + min * 0.5);
     }
 
+    function updateClocks() {
+      clocks.forEach(updateClock);
+    }
+
+    applyLanguage(currentLang);
     updateClocks();
     setInterval(updateClocks, 1000);
   </script>
